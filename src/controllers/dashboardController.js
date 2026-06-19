@@ -9,9 +9,21 @@ const { Op } = require('sequelize');
 const getDashboardStats = asyncHandler(async (req, res) => {
   const totalUsers = await User.count();
   
-  const activeUsers = await User.count({ where: { active: true } });
+  const activeUsers = await User.count({ 
+    where: { 
+      active: true,
+      expiryDate: { [Op.gt]: new Date() }
+    } 
+  });
   
-  const inactiveUsers = await User.count({ where: { active: false } });
+  const inactiveUsers = await User.count({ 
+    where: { 
+      [Op.or]: [
+        { active: false },
+        { expiryDate: { [Op.lte]: new Date() } }
+      ]
+    } 
+  });
   
   const freeTrialUsers = await User.count({
     where: {
